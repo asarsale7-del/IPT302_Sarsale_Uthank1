@@ -1,17 +1,11 @@
-<x-layouts.app title="View Debtor">
+<x-layouts.app title="Debtor details">
+    <h1>Debtor Details</h1>
 
-    <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Debtors Details</h1>
+    <h2>Debtor Info</h2>
+    <hr>
 
-    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 mt-5">
-        <div>
-            <h2 class="text-xl font-semibold">Debtor Info</h2>
-            <hr>
+    <h2>Loans</h2>
+    <hr>
 
-        </div>
-        <div>
-            <h2 class="text-xl font-semibold">Loans</h2>
-            <hr>
-        </div>
-    </div>
-
+    <p><a href="{{ route('debtors.index') }}">Back to Debtors</a></p>
 </x-layouts.app>

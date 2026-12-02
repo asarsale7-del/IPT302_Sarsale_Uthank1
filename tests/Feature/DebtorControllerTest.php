@@ -18,6 +18,7 @@ class DebtorControllerTest extends TestCase
         $response = $this->get(route('debtors.index'));
 
         $response->assertOk()
+            ->assertSeeText('Total debtors: 1')
             ->assertSeeText('Reyes, Ana')
             ->assertSee(route('debtors.show', $debtorId));
     }
@@ -29,6 +30,36 @@ class DebtorControllerTest extends TestCase
         $this->get(route('debtors.index'))
             ->assertOk()
             ->assertSeeText('No debtors to display.');
+    }
+
+    public function test_guests_can_view_the_loans_table_and_filter_by_type(): void
+    {
+        $this->withoutVite();
+        $debtorId = $this->insertDebtor();
+        $loanId = DB::table('loans')->insertGetId([
+            'debtor_id' => $debtorId,
+            'type' => 'daily',
+            'principal' => 6500,
+            'terms' => 60,
+            'interest_rate' => 15,
+            'start_date' => '2026-01-01',
+            'end_date' => '2026-03-01',
+            'status' => 'approved',
+            'release_date' => '2026-01-01',
+        ]);
+
+        $this->get(route('loans.index'))
+            ->assertOk()
+            ->assertSeeText('Filter Type:')
+            ->assertSeeText('Ana Reyes')
+            ->assertSeeText('6,500.00')
+            ->assertSeeText('Balance')
+            ->assertSeeText('#')
+            ->assertSeeText((string) $loanId);
+
+        $this->get(route('loans.index', ['type' => 'weekly']))
+            ->assertOk()
+            ->assertSeeText('No loans found.');
     }
 
     public function test_guests_can_open_the_blank_debtor_page(): void
