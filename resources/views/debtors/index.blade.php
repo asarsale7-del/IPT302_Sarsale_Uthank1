@@ -5,21 +5,21 @@
     <table>
         <thead>
             <tr>
+                <th scope="col">ID</th>
                 <th scope="col">Name</th>
-                <th scope="col">Location</th>
-                <th scope="col">Occupation</th>
-                <th scope="col">Credit limit</th>
-                <th scope="col">Action</th>
+                <th scope="col">Address</th>
+                <th scope="col">Phone</th>
+                <th scope="col">Credit Limit</th>
             </tr>
         </thead>
         <tbody>
             @forelse ($debtors as $debtor)
                 <tr>
-                    <td>{{ $debtor->lname }}, {{ $debtor->fname }}</td>
-                    <td>{{ $debtor->town }}, {{ $debtor->province }}</td>
-                    <td>{{ $debtor->occupation }}</td>
+                    <td><a href="{{ route('debtor.show', $debtor) }}">{{ $debtor->id }}</a></td>
+                    <td>{{ $debtor->fname }} {{ $debtor->lname }}</td>
+                    <td>{{ $debtor->barangay }}, {{ $debtor->town }}, {{ $debtor->province }}</td>
+                    <td>{{ $debtor->cell_no }}</td>
                     <td>₱{{ number_format($debtor->credit_limit, 2) }}</td>
-                    <td><a href="{{ route('debtors.show', $debtor) }}">View</a></td>
                 </tr>
             @empty
                 <tr>

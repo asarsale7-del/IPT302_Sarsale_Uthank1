@@ -1,35 +1,26 @@
 <?php
 
 use App\Http\Controllers\DebtorController;
-use App\Models\Loan;
+use App\Http\Controllers\LoanController;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 
-$loansPage = function () {
+Route::get('/', function () {
     if (! Schema::hasTable('loans')) {
-        $loans = new LengthAwarePaginator([], 0, 25, 1, [
-            'path' => url('/loans'),
-            'pageName' => 'page',
+        return view('welcome', [
+            'loans' => new LengthAwarePaginator([], 0, 25, 1, ['path' => url('/')]),
         ]);
-
-        return view('welcome', ['loans' => $loans]);
     }
 
-    $query = Loan::query()
-        ->with(['debtor', 'paymentSchedules'])
-        ->latest('id');
+    return app(LoanController::class)->index();
+});
 
-    if (request()->filled('type')) {
-        $query->where('type', request('type'));
-    }
+Route::get('/debtor', [DebtorController::class, 'index'])->name('debtor.index');
+Route::get('/debtor/{debtor}', [DebtorController::class, 'show'])->name('debtor.show');
 
-    $loans = $query->paginate(25)->withQueryString();
+Route::get('/loans', [LoanController::class, 'index'])->name('loans.index');
+Route::get('/loans/{loan}', [LoanController::class, 'show'])->name('loans.show');
 
-    return view('welcome', ['loans' => $loans]);
-};
-
-Route::get('/', $loansPage);
-Route::get('/loans', $loansPage)->name('loans.index');
-
-Route::resource('debtors', DebtorController::class)->only(['index', 'show']);
+Route::redirect('/debtors', '/debtor')->name('debtors.index');
+Route::redirect('/debtors/{debtor}', '/debtor/{debtor}')->name('debtors.show');
